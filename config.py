@@ -17,10 +17,20 @@ BTC-family, USDC) and the pair is a cross between {ETH|BTC} and {USDC}.
 
 import os
 
+# Auto-load a local .env if present (python-dotenv). This is what makes a plain
+# `.env` file in the project root work without exporting the vars by hand. It's
+# optional — if the package isn't installed or there's no .env, real environment
+# variables (systemd EnvironmentFile, `export`, Vercel settings) still win.
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 # ---------------------------------------------------------------------------
-# Neon Postgres — a single DSN. Passed straight to psycopg2.connect().
-# Never hardcode the password here; export DATABASE_URL in the environment
-# (the cron server) or Vercel project settings.
+# Postgres — a single DSN. Passed straight to psycopg2.connect().
+# Never hardcode the password here; put it in .env (git-ignored) or export it.
+#   self-host:  postgresql://user:pass@127.0.0.1:5432/atomicswaps
 # ---------------------------------------------------------------------------
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base middleman — inventory &amp; bridge bands</title>
+<link rel="stylesheet" href="/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>Base Middleman <span class="accent">— inventory &amp; bridge bands</span></h1>
+    <p class="sub">You serve Bebop <b>Base</b> flow only (buy/sell ETH, buy/sell BTC on Base), deliver from Base, source the mirror from a partner on Ethereum (net 2 bps). Keep each Base balance inside a band by bridging to/from Ethereum.</p>
+  </div>
+  <div class="data-pill" id="dataPill">loading result…</div>
+</header>
+
+<section class="problem">
+  <h2>Scope &amp; the question</h2>
+  <p>
+    <b>Only Base trades are demand</b> — buying or selling ETH/BTC on Base. Flows sourced from Ethereum are never counted. Every served trade shuffles inventory between chains: buys drain Base of the asset and drain Ethereum of USDC; sells do the reverse. Each asset (<b>ETH, BTC, USDC</b>) has a <b>min floor</b>: when a chain drops below it, you bridge from the other chain (<b id="qDelayB2E">0.5</b> min Base→Eth / <b id="qDelayE2B">5</b> min Eth→Base + a fee). The dashboard below is computed daily on the latest Base flow.
+  </p>
+</section>
+
+<div class="layout" id="layout" style="grid-template-columns:300px 1fr">
+  <aside class="params" id="sidebar">
+    <h2>Parameters <span class="hint">fixed — recomputed daily</span></h2>
+    <div id="paramBox"></div>
+    <p class="muted" style="font-size:.72rem;margin:.8rem 0 0">
+      This hosted view is a daily report at the parameters above. To explore other
+      parameters interactively, run the local tool.
+    </p>
+  </aside>
+
+  <main class="results" id="mainResults">
+    <h3 class="block-h">Volume &amp; P&amp;L over the period</h3>
+    <div id="volBox" class="kpis"></div>
+    <p id="missNote" class="miss-note"></p>
+
+    <h3 class="block-h">Inventory movement — Base balance vs its floor</h3>
+    <div class="chart-grid3">
+      <div class="chart-card"><canvas id="invETH" height="170"></canvas></div>
+      <div class="chart-card"><canvas id="invBTC" height="170"></canvas></div>
+      <div class="chart-card"><canvas id="invUSDC" height="170"></canvas></div>
+    </div>
+
+    <div class="chart-card wide">
+      <h3>Per-asset summary</h3>
+      <div id="sumTable"></div>
+    </div>
+
+    <section class="assumptions">
+      <h2>How it's modeled</h2>
+      <ul>
+        <li><b>Base only.</b> Demand = real Bebop trades on <b>chain = base</b>: buy ETH, sell ETH, buy BTC, sell BTC. Any flow sourced from Ethereum is excluded entirely.</li>
+        <li><b>Buy</b> (user buys the asset on Base): you deliver it from Base and buy the mirror from the partner on Ethereum → Base asset ↓, Base USDC ↑, Ethereum asset ↑, <b>Ethereum USDC ↓</b>. Missed if Base lacks the asset <i>or</i> Ethereum lacks USDC.</li>
+        <li><b>Sell</b> (user sells the asset on Base): you pay USDC on Base and unwind with the partner on Ethereum → Base asset ↑, <b>Base USDC ↓</b>, Ethereum asset ↓, Ethereum USDC ↑. Missed if Base lacks USDC <i>or</i> Ethereum lacks the asset.</li>
+        <li><b>Net flat.</b> The Base leg and Ethereum mirror cancel, so total inventory is conserved; you earn the net fee and shuffle units between chains.</li>
+        <li><b>Floors &amp; bridging.</b> Each Base balance is kept above its min floor; dropping below fires a bridge that tops it back toward its start from the other chain. Funds land after the delay (one transfer per asset in flight) and cost <code>bps + fixed</code>.</li>
+        <li><b>Marks</b>: asset price = <code>quote ÷ base</code>, lightly EMA-smoothed. USDC = $1. The 2 bps spread is booked as profit, separate from the inventory legs.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<div id="loadingOverlay" class="overlay"><div class="spinner"></div><p>Loading latest result…</p></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

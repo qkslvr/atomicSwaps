@@ -1,0 +1,8 @@
+*.py
+__pycache__/
+*.pyc
+venv/
+wallets.txt
+.env
+intention/
+DEPLOY.md

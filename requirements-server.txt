@@ -1,0 +1,4 @@
+# Thin read API (runs on your server, behind a TLS proxy)
+Flask>=3.0
+gunicorn>=21
+psycopg2-binary>=2.9
